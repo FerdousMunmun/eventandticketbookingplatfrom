@@ -60,5 +60,6 @@ const createBookingsTableQuery = `
     export const initDatabase = async () => {
   await pool.query(createTableQuery);
   await pool.query(createEventsTableQuery);
+   await pool.query(createBookingsTableQuery);
   console.log("Database table created");
 };

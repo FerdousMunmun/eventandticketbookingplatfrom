@@ -3,8 +3,72 @@ import { RequestHandler } from "express";
 import { eventService } from "./event.service";
 
 
+
 const createEvent: RequestHandler = async (req, res, next) => {
   try {
+    const {
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      price,
+    } = req.body ?? {};
+
+    const errors: { field: string; message: string }[] = [];
+
+    if (typeof title !== "string" || !title.trim()) {
+      errors.push({ field: "title", message: "Title is required" });
+    }
+
+    if (typeof description !== "string" || !description.trim()) {
+      errors.push({ field: "description", message: "Description is required" });
+    }
+
+    if (typeof category !== "string" || !category.trim()) {
+      errors.push({ field: "category", message: "Category is required" });
+    }
+
+    if (
+      typeof date !== "string" ||
+      !date.trim() ||
+      Number.isNaN(Date.parse(date))
+    ) {
+      errors.push({ field: "date", message: "A valid date is required" });
+    }
+
+    if (typeof location !== "string" || !location.trim()) {
+      errors.push({ field: "location", message: "Location is required" });
+    }
+
+    if (!Number.isInteger(total_seats) || total_seats <= 0) {
+      errors.push({
+        field: "total_seats",
+        message: "Total seats must be greater than 0",
+      });
+    }
+
+    if (
+      typeof price !== "number" ||
+      !Number.isFinite(price) ||
+      price < 0
+    ) {
+      errors.push({
+        field: "price",
+        message: "Price must be 0 or greater",
+      });
+    }
+
+    if (errors.length > 0) {
+      res.status(400).json({
+        success: false,
+        message: "Validation Error",
+        errors,
+      });
+      return;
+    }
+
     const result = await eventService.createEvent(
       req.body,
       req.user!.id
@@ -20,11 +84,17 @@ const createEvent: RequestHandler = async (req, res, next) => {
   }
 };
 
+
 //================
 
 const getAllEvents: RequestHandler = async (req, res, next) => {
   try {
-    const result = await eventService.getAllEvents();
+    const search =
+      typeof req.query.search === "string"
+        ? req.query.search.trim()
+        : "";
+
+    const result = await eventService.getAllEvents(search);
 
     res.status(200).json({
       success: true,

@@ -6,7 +6,7 @@ import { pool } from "../../config/db";
 import jwt from "jsonwebtoken";
 import config from "../../config";
 
-const register: RequestHandler = async (req, res, next) => {
+const signup: RequestHandler = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
 
@@ -142,7 +142,7 @@ const login: RequestHandler = async (req, res, next) => {
 };
 
 export const authController = {
-  register,
+  signup,
   login,
 };
 

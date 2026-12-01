@@ -53,10 +53,16 @@ return {
 
 //get============
 
-const getAllEvents = async (): Promise<Event[]> => {
+const getAllEvents = async (search: string = ""): Promise<Event[]> => {
   const result = await pool.query(
     `SELECT * FROM events
-     ORDER BY date ASC`
+     WHERE (
+       $1 = ''
+       OR title ILIKE $2
+       OR description ILIKE $2
+     )
+     ORDER BY created_at DESC`,
+    [search, `%${search}%`]
   );
 
   return result.rows.map((event) => ({
