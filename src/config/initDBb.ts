@@ -38,7 +38,21 @@ const createEventsTableQuery = `
 `;
 
 
-
+const createBookingsTableQuery = `
+  CREATE TABLE IF NOT EXISTS bookings (
+    id SERIAL PRIMARY KEY,
+    attendee_id INTEGER NOT NULL REFERENCES users(id)
+      ON DELETE RESTRICT,
+    event_id INTEGER NOT NULL REFERENCES events(id)
+      ON DELETE RESTRICT,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
+      CHECK (status IN ('confirmed', 'cancelled')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+`;
 
 
 
