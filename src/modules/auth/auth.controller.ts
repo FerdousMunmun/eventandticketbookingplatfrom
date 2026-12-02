@@ -120,7 +120,7 @@ const login: RequestHandler = async (req, res, next) => {
     const user = result.rows[0];
 
     const isPasswordValid =
-  await passwordHelpers.compareHash(password, user.password);
+ await passwordHelpers.compareHash(password, user.password);
 
     if (!isPasswordValid) {
       res.status(401).json({
