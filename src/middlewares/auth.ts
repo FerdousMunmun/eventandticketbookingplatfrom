@@ -1,11 +1,9 @@
-
 import { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload as JsonWebTokenPayload } from "jsonwebtoken";
 import config from "../config";
 
 interface AuthTokenPayload extends JsonWebTokenPayload {
   id: number;
-  email: string;
   role: "attendee" | "organizer";
 }
 
@@ -25,7 +23,7 @@ export const authMiddleware = (
   try {
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader) {
       res.status(401).json({
         success: false,
         message: "Authentication required",
@@ -33,7 +31,9 @@ export const authMiddleware = (
       return;
     }
 
-    const token = authHeader.split(" ")[1];
+    const token = authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7).trim()
+      : authHeader.trim();
 
     if (!token) {
       res.status(401).json({
@@ -55,17 +55,9 @@ export const authMiddleware = (
 
     const decoded = jwt.verify(token, secret);
 
-    if (typeof decoded === "string") {
-      res.status(401).json({
-        success: false,
-        message: "Invalid token payload",
-      });
-      return;
-    }
-
     if (
+      typeof decoded === "string" ||
       typeof decoded.id !== "number" ||
-      typeof decoded.email !== "string" ||
       !["attendee", "organizer"].includes(decoded.role as string)
     ) {
       res.status(401).json({

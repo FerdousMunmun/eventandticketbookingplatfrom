@@ -8,10 +8,16 @@ import config from "../../config";
 
 const signup: RequestHandler = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body ?? {};
 
-    // 1. Input validation
-    if (!name || !email || !password) {
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof password !== "string" ||
+      !password
+    ) {
       res.status(400).json({
         success: false,
         message: "Name, email and password are required",
@@ -27,31 +33,33 @@ const signup: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    // 2. Normalize email
+    const userRole = role ?? "attendee";
+
+    if (!["attendee", "organizer"].includes(userRole)) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid user role",
+      });
+      return;
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
+    const hashedPassword =
+      await passwordHelpers.hashPassword(password);
 
-    // 3. Hash password
-    const hashPassword = await passwordHelpers.hashPassword(password);
+    const result = await pool.query(
+      `INSERT INTO users (name, email, password, role)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, name, email, role, created_at, updated_at`,
+      [name.trim(), normalizedEmail, hashedPassword, userRole]
+    );
 
-    // 4. Insert user into database
-    // Public signup cannot assign admin privileges.
- 
-const result = await pool.query(
-  `INSERT INTO users (name, email, password)
-   VALUES ($1, $2, $3)
-   RETURNING id, name, email, role`,
-  [name.trim(), normalizedEmail, hashPassword]
-);
-
-    // 5. Success response
     res.status(201).json({
       success: true,
       message: "User registered successfully",
       data: result.rows[0],
     });
-
   } catch (error: unknown) {
-    // Handle duplicate email
     if (
       typeof error === "object" &&
       error !== null &&
@@ -60,7 +68,7 @@ const result = await pool.query(
     ) {
       res.status(409).json({
         success: false,
-        message: "Email already exists",
+        message: "Email already registered",
       });
       return;
     }
@@ -77,9 +85,14 @@ const result = await pool.query(
 
 const login: RequestHandler = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
-    if (!email || !password) {
+    if (
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof password !== "string" ||
+      !password
+    ) {
       res.status(400).json({
         success: false,
         message: "Email and password are required",
@@ -87,9 +100,13 @@ const login: RequestHandler = async (req, res, next) => {
       return;
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     const result = await pool.query(
-      "SELECT id, name, email, password, role FROM users WHERE email = $1",
-      [email]
+      `SELECT id, name, email, password, role
+       FROM users
+       WHERE email = $1`,
+      [normalizedEmail]
     );
 
     if (result.rows.length === 0) {
@@ -102,12 +119,10 @@ const login: RequestHandler = async (req, res, next) => {
 
     const user = result.rows[0];
 
-    const isPasswordMatched = await passwordHelpers.compareHash(
-      password,
-      user.password
-    );
+    const isPasswordValid =
+  await passwordHelpers.compareHash(password, user.password);
 
-    if (!isPasswordMatched) {
+    if (!isPasswordValid) {
       res.status(401).json({
         success: false,
         message: "Invalid email or password",
@@ -116,11 +131,7 @@ const login: RequestHandler = async (req, res, next) => {
     }
 
     const token = jwt.sign(
-      {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-      },
+      { id: user.id, role: user.role },
       config.jwtSecret!,
       { expiresIn: "7d" }
     );
@@ -128,12 +139,14 @@ const login: RequestHandler = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: "Login successful",
-      token,
       data: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
+        token,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
       },
     });
   } catch (error) {
