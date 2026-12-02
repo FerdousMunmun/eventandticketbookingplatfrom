@@ -14,7 +14,7 @@ try{
      const time = await pool.query("SELECT NOW()");
     console.log("Database connected successfully on: ", time.rows[0].now);
     
-    initDatabase();
+    await initDatabase();
     app.listen(config.port, () =>{
     console.log(`Server Listening on PORT : ${config.port}`);
 });
