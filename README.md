@@ -94,7 +94,7 @@ The application allows users to register and log in as attendees or organizers. 
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
+git clone (https://github.com/FerdousMunmun/eventandticketbookingplatfrom)
 cd eventandticketbookingplatfrom
 ```
 
