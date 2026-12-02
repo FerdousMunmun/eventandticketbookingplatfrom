@@ -1,7 +1,6 @@
 import { RequestHandler } from "express";
 import { bookingService, BookingError } from "./booking.service";
-
-// CREATE BOOKING
+// create booking function
 const createBooking: RequestHandler = async (req, res, next) => {
   try {
     const { event_id, tickets_booked } = req.body ?? {};
