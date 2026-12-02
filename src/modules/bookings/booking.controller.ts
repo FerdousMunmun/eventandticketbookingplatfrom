@@ -41,7 +41,7 @@ const createBooking: RequestHandler = async (req, res, next) => {
   }
 };
 
-// GET MY BOOKINGS
+//get my booking function
 const getMyBookings: RequestHandler = async (req, res, next) => {
   try {
     const result = await bookingService.getMyBookings(req.user!.id);

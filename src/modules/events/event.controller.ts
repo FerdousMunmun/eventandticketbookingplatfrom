@@ -139,7 +139,7 @@ const getSingleEvent: RequestHandler = async (req, res, next) => {
 };
 
 
-//=================
+//=================update funtion
 
 
 const updateEvent: RequestHandler = async (req, res, next) => {
