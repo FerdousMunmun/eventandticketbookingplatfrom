@@ -17,9 +17,9 @@ app.get("/", async(req, res) =>{
     res.send("Hello World")
 });
 
-app.use("/api/auth", authRouter);
-app.use("/api/users", userRouter);
-app.use("/api/events", eventRouter);
-app.use("/api/bookings", bookingRouter);
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/users", userRouter);
+app.use("/api/v1/events", eventRouter);
+app.use("/api/v1/bookings", bookingRouter);
 
 export default app

@@ -33,3 +33,12 @@ export interface UpdateEventInput {
   total_seats?: number;
   price?: number;
 }
+export interface Organizer {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface EventWithOrganizer extends Event {
+  organizer: Organizer;
+}

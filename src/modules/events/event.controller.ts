@@ -1,7 +1,6 @@
 
 import { RequestHandler } from "express";
-import { eventService } from "./event.service";
-
+import { eventService, EventError } from "./event.service";
 
 
 const createEvent: RequestHandler = async (req, res, next) => {
@@ -163,6 +162,18 @@ const updateEvent: RequestHandler = async (req, res, next) => {
       return;
     }
 
+    if (
+  req.body.total_seats !== undefined &&
+  (!Number.isInteger(req.body.total_seats) ||
+    req.body.total_seats <= 0)
+) {
+  res.status(400).json({
+    success: false,
+    message: "Total seats must be greater than 0",
+  });
+  return;
+}
+
     const result = await eventService.updateEvent(
       id,
       req.user!.id,
@@ -183,6 +194,17 @@ const updateEvent: RequestHandler = async (req, res, next) => {
       data: result,
     });
   } catch (error) {
+    if (
+      error instanceof Error &&
+      "statusCode" in error &&
+      typeof error.statusCode === "number"
+    ) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
     next(error);
   }
 };
@@ -203,25 +225,22 @@ const deleteEvent: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    const result = await eventService.deleteEvent(
-      id,
-      req.user!.id
-    );
-
-    if (!result) {
-      res.status(404).json({
-        success: false,
-        message: "Event not found or you are not the owner",
-      });
-      return;
-    }
+    await eventService.deleteEvent(id, req.user!.id);
 
     res.status(200).json({
       success: true,
       message: "Event deleted successfully",
-      data: result,
+      data: null,
     });
   } catch (error) {
+    if (error instanceof EventError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+
     next(error);
   }
 };

@@ -8,7 +8,9 @@ const createTableQuery = `
         name VARCHAR(100) NOT NULL,
         email VARCHAR(150) UNIQUE NOT NULL,
         password VARCHAR(255) NOT NULL,
-        role VARCHAR(25) CHECK (role IN ('attendee', 'organizer')) DEFAULT  'attendee'
+        role VARCHAR(25) CHECK (role IN ('attendee', 'organizer')) DEFAULT 'attendee',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )`;
 
 
@@ -45,7 +47,7 @@ const createBookingsTableQuery = `
       ON DELETE RESTRICT,
     event_id INTEGER NOT NULL REFERENCES events(id)
       ON DELETE RESTRICT,
-    quantity INTEGER NOT NULL CHECK (quantity > 0),
+  tickets_booked INTEGER NOT NULL CHECK (tickets_booked > 0),
     total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
     status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
       CHECK (status IN ('confirmed', 'cancelled')),

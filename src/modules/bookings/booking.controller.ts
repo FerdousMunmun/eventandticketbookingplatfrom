@@ -1,54 +1,51 @@
 import { RequestHandler } from "express";
 import { bookingService, BookingError } from "./booking.service";
 
-
+// CREATE BOOKING
 const createBooking: RequestHandler = async (req, res, next) => {
   try {
-    const { event_id, quantity } = req.body;
+    const { event_id, tickets_booked } = req.body ?? {};
 
-    // Input validation
     if (
       !Number.isInteger(event_id) ||
       event_id <= 0 ||
-      !Number.isInteger(quantity) ||
-      quantity <= 0
+      !Number.isInteger(tickets_booked) ||
+      tickets_booked <= 0
     ) {
       res.status(400).json({
         success: false,
-        message: "Valid event ID and quantity are required",
+        message: "Valid event_id and tickets_booked are required",
       });
       return;
     }
 
     const result = await bookingService.createBooking(
-      { event_id, quantity },
+      { event_id, tickets_booked },
       req.user!.id
     );
 
     res.status(201).json({
       success: true,
-      message: "Booking created successfully",
+      message: "Tickets booked successfully",
       data: result,
     });
-  }  catch (error) {
-  if (error instanceof BookingError) {
-    res.status(error.statusCode).json({
-      success: false,
-      message: error.message,
-    });
-    return;
-  }
+  } catch (error) {
+    if (error instanceof BookingError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
 
-  next(error);
-}
+    next(error);
+  }
 };
 
-//==================
+// GET MY BOOKINGS
 const getMyBookings: RequestHandler = async (req, res, next) => {
   try {
-    const result = await bookingService.getMyBookings(
-      req.user!.id
-    );
+    const result = await bookingService.getMyBookings(req.user!.id);
 
     res.status(200).json({
       success: true,
@@ -59,8 +56,8 @@ const getMyBookings: RequestHandler = async (req, res, next) => {
     next(error);
   }
 };
-//=========================
 
+// CANCEL BOOKING
 const cancelBooking: RequestHandler = async (req, res, next) => {
   try {
     const bookingId = Number(req.params.id);
@@ -99,5 +96,5 @@ const cancelBooking: RequestHandler = async (req, res, next) => {
 export const bookingController = {
   createBooking,
   getMyBookings,
-  cancelBooking
+  cancelBooking,
 };
