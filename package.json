@@ -12,7 +12,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module",
   "dependencies": {
     "@types/node": "^22.20.7",
     "bcryptjs": "^3.0.3",

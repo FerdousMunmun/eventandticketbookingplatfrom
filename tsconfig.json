@@ -7,14 +7,15 @@
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "esnext",
+    "module": "commonjs",
     "target": "esnext",
   
     // For nodejs:
     "lib": ["esnext"],
     "types": ["node"],
     "typeRoots": ["./node_modules/@types"],
-    "moduleResolution" :"bundler",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
     
 
     // Other Outputs
