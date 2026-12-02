@@ -57,7 +57,7 @@ const getMyBookings: RequestHandler = async (req, res, next) => {
   }
 };
 
-// CANCEL BOOKING
+//cancel booking fuction created
 const cancelBooking: RequestHandler = async (req, res, next) => {
   try {
     const bookingId = Number(req.params.id);
